@@ -669,10 +669,14 @@ class TorsionApp {
   }
 
   renderMagnets(ctx) {
+    const style = getComputedStyle(document.body);
+    const primaryCol = style.getPropertyValue("--accent-primary").trim() || "#00ff88";
+    const dangerCol = style.getPropertyValue("--accent-danger").trim() || "#ff3366";
+
     for (const m of this.physics.magnets) {
       ctx.save();
       const isAttract = m.polarity > 0;
-      const col = isAttract ? "var(--accent-primary)" : "var(--accent-danger)";
+      const col = isAttract ? primaryCol : dangerCol;
       ctx.strokeStyle = col;
       ctx.fillStyle = isAttract ? "rgba(0, 255, 136, 0.12)" : "rgba(255, 51, 102, 0.12)";
       ctx.lineWidth = 1.5;
@@ -816,8 +820,10 @@ class TorsionApp {
       }
     }
 
-    const px = this.physics.pivot.x.toFixed(1);
-    const py = this.physics.pivot.y.toFixed(1);
+    const pxNum = this.physics.pivot.x;
+    const pyNum = this.physics.pivot.y;
+    const px = pxNum.toFixed(1);
+    const py = pyNum.toFixed(1);
 
     const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rect.width} ${rect.height}" width="${rect.width}" height="${rect.height}">
@@ -830,8 +836,9 @@ class TorsionApp {
   <!-- Background -->
   <rect width="100%" height="100%" fill="${bgPrimary}"/>
   <!-- Pivot Crosshair -->
-  <line x1="${px - 20}" y1="${py}" x2="${px + 20}" y2="${py}" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="${px}" y1="${py - 20}" x2="${px}" y2="${py + 20}" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="${(pxNum - 20).toFixed(1)}" y1="${py}" x2="${(pxNum + 20).toFixed(1)}" y2="${py}" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="${px}" y1="${(pyNum - 20).toFixed(1)}" x2="${px}" y2="${(pyNum + 20).toFixed(1)}" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,3"/>
+  <circle cx="${px}" cy="${py}" r="10" fill="url(#pivotGlow)"/>
   <circle cx="${px}" cy="${py}" r="5" fill="#ffffff"/>
   <!-- Shadow Trail -->
   ${shadowPathData ? `<path d="${shadowPathData}" fill="none" stroke="rgba(255, 68, 102, 0.4)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>` : ""}

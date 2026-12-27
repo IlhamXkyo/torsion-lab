@@ -106,11 +106,10 @@ export class DoublePendulumPhysics {
         const dist = Math.sqrt(distSq);
         const forceMag = (m.strength * m.polarity * 15000) / distSq;
 
-        // Project force onto tangential direction of bob 2
-        // Bob 2 tangential unit vector is (-cos(t2), -sin(t2)) rotated by pi/2: (-sin(t2), cos(t2))
+        // Bob 2 screen pos is (b1.x + l2*sin(t2), b1.y + l2*cos(t2)), so tangent d(pos2)/d(t2) is (cos(t2), -sin(t2)).
         const fx = (dx / dist) * forceMag;
         const fy = (dy / dist) * forceMag;
-        const torque = (-Math.sin(t2) * fx + Math.cos(t2) * fy) / (m2 * l2);
+        const torque = (Math.cos(t2) * fx - Math.sin(t2) * fy) / (m2 * l2);
         alpha2 += torque;
       }
     }
@@ -149,10 +148,12 @@ export class DoublePendulumPhysics {
       if (this.enableShadow) {
         this.shadowState = this.rk4Step(this.shadowState, scaledDt, true);
 
-        // Compute phase space separation between master and shadow
-        const dTheta1 = this.state[0] - this.shadowState[0];
-        const dTheta2 = this.state[1] - this.shadowState[1];
-        const distance = Math.hypot(dTheta1, dTheta2);
+        // Compute wrapped phase space separation between master and shadow
+        const dTheta1 = normalizeAngle(this.state[0] - this.shadowState[0]);
+        const dTheta2 = normalizeAngle(this.state[1] - this.shadowState[1]);
+        const dOmega1 = this.state[2] - this.shadowState[2];
+        const dOmega2 = this.state[3] - this.shadowState[3];
+        const distance = Math.hypot(dTheta1, dTheta2, dOmega1 * 0.1, dOmega2 * 0.1);
 
         if (distance > 0) {
           // Accumulate finite-time rate: ln(d / d0)
@@ -167,8 +168,8 @@ export class DoublePendulumPhysics {
           // Renormalize shadow state perturbation vector when divergence grows too large
           if (distance > 0.3) {
             const factor = this.shadowOffset / distance;
-            this.shadowState[0] = this.state[0] + dTheta1 * factor;
-            this.shadowState[1] = this.state[1] + dTheta2 * factor;
+            this.shadowState[0] = this.state[0] - dTheta1 * factor;
+            this.shadowState[1] = this.state[1] - dTheta2 * factor;
             this.shadowState[2] = this.state[2] + (this.shadowState[2] - this.state[2]) * factor;
             this.shadowState[3] = this.state[3] + (this.shadowState[3] - this.state[3]) * factor;
           }
@@ -185,8 +186,10 @@ export class DoublePendulumPhysics {
       this.shadowState[1] = normalizeAngle(this.shadowState[1]);
     }
 
-    // Equilibrium crossing detection (zero crossing of theta2)
-    if (this.onCrossing && Math.sign(this.prevTheta2) !== Math.sign(this.state[1])) {
+    // Equilibrium crossing detection (ignore wraparound jumps across +/- pi)
+    const crossedZero = Math.abs(this.prevTheta2 - this.state[1]) < Math.PI &&
+      Math.sign(this.prevTheta2) !== Math.sign(this.state[1]);
+    if (this.onCrossing && crossedZero) {
       this.onCrossing(Math.abs(this.state[3]));
     }
     this.prevTheta2 = this.state[1];

@@ -673,3 +673,18 @@ input:checked + .slider-round:before {
     padding: 8px 10px;
   }
 }
+
+.metric-value,
+.slider-value {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-icon,
+  .btn-preset,
+  #control-drawer,
+  #toast {
+    transition: none !important;
+    animation: none !important;
+  }
+}

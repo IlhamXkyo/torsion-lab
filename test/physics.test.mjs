@@ -77,11 +77,31 @@ test("Magnetic perturbation forces remain finite without division-by-zero singul
   assert.equal(p.magnets.length, 0);
 });
 
-test("Shadow twin divergence confirms positive Lyapunov chaos rate", () => {
+test("Magnetic torque pulls bob 2 tangentially in the right direction", () => {
+  const p = new DoublePendulumPhysics();
+  p.setPivot(0, 0);
+  p.g = 0;
+
+  // Hanging straight down (t2 = 0): magnet to the right should produce positive alpha2.
+  p.reset(0, 0);
+  const b2Down = p.getBob2Position();
+  p.addMagnet(b2Down.x + 100, b2Down.y, 1, 2.0);
+  const dRight = p.derivatives(p.state, true);
+  assert.ok(dRight[3] > 0, `Expected positive angular accel toward right magnet, got ${dRight[3]}`);
+
+  // Horizontal right (t2 = pi/2): magnet below should produce negative alpha2 (pulling toward 0).
+  p.clearMagnets();
+  p.reset(0, Math.PI / 2);
+  const b2Right = p.getBob2Position();
+  p.addMagnet(b2Right.x, b2Right.y + 100, 1, 2.0);
+  const dDown = p.derivatives(p.state, true);
+  assert.ok(dDown[3] < 0, `Expected negative angular accel toward lower magnet, got ${dDown[3]}`);
+});
+
+test("Shadow twin divergence accumulates Lyapunov rate without wrap spikes", () => {
   const p = new DoublePendulumPhysics();
   p.timeScale = 1.0;
   p.enableShadow = true;
-  // Chaotic initial condition
   p.reset(Math.PI * 0.72, Math.PI * 0.72);
 
   for (let i = 0; i < 150; i++) {
@@ -90,6 +110,7 @@ test("Shadow twin divergence confirms positive Lyapunov chaos rate", () => {
 
   assert.ok(p.lyapunovTime > 0, "Lyapunov elapsed time must accumulate");
   assert.ok(Number.isFinite(p.currentLyapunov), "Lyapunov exponent must be finite");
+  assert.ok(p.currentLyapunov > 0, `Expected positive Lyapunov estimate in chaotic regime, got ${p.currentLyapunov}`);
 });
 
 test("Drag and drop velocity tracking eliminates phantom flick on hold", () => {

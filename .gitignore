@@ -1,18 +1,9 @@
-# OS generated files
+node_modules/
+dist/
+.env
+.env.*
 .DS_Store
 Thumbs.db
-
-# Editor directories and files
+*.log
 .vscode/
 .idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Temporary / Log files
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*

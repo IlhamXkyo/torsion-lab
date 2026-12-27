@@ -2,7 +2,9 @@
 
 Interactive kinetic chaos laboratory, vector phase space telemetry, and procedural acoustic resonance workbench.
 
-Torsion Lab integrates the Euler-Lagrange equations of motion for a rigid coupled double pendulum using a symplectic 4th-order Runge-Kutta (RK4) integrator. It visualizes sensitive dependence on initial conditions (the butterfly effect) via live Lyapunov exponent estimation, real-time Poincare phase space portraits, and procedural Web Audio harmonic feedback.
+Live demo: https://ilhamxkyo.github.io/torsion-lab/
+
+Torsion Lab integrates the Euler-Lagrange equations of motion for a rigid coupled double pendulum using a classical 4th-order Runge-Kutta (RK4) integrator with 4 sub-steps per frame. It visualizes sensitive dependence on initial conditions via live Lyapunov exponent estimation, real-time phase space portraits, and procedural Web Audio harmonic feedback.
 
 ---
 
